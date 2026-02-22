@@ -2,9 +2,12 @@
 
 namespace App\Filament\Resources\Inventories\Schemas;
 
+use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
-use Filament\Forms\Components\Textarea;
+use Filament\Schemas\Components\Flex;
+use Filament\Schemas\Components\Grid;
+use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 
 class InventoryForm
@@ -13,21 +16,53 @@ class InventoryForm
     {
         return $schema
             ->components([
-                TextInput::make('inventory_code')
-                    ->required(),
-                TextInput::make('name')
-                    ->required(),
-                Select::make('category_id')
-                    ->relationship('category', 'name')
-                    ->required(),
-                Select::make('unit_id')
-                    ->relationship('unit', 'name')
-                    ->required(),
-                TextInput::make('stock')
-                    ->required()
-                    ->numeric(),
-                Textarea::make('description')
-                    ->columnSpanFull(),
+                Section::make()
+                    ->columnSpanFull()
+                    ->schema([
+                        Grid::make()
+                            ->columns([
+                                'default' => 1,
+                                'sm' => 2
+                            ])
+                            ->schema([
+                                TextInput::make('inventory_code')
+                                    ->required(),
+                                TextInput::make('name')
+                                    ->required(),
+                            ]),
+
+                    ]),
+                Section::make()
+                    ->columnSpanFull()
+                    ->schema([
+                        Grid::make()
+                            ->columns([
+                                'default' => 1,
+                                'sm' => 3,
+                                'lg' => 3
+
+                            ])
+                            ->schema([
+                                Select::make('category_id')
+                                    ->native(false)
+                                    ->relationship('category', 'name')
+                                    ->required(),
+                                Select::make('unit_id')
+                                    ->native(false)
+                                    ->relationship('unit', 'name')
+                                    ->required(),
+                                TextInput::make('stock')
+                                    ->required()
+                                    ->numeric()
+                                    ->default(0),
+                            ]),
+
+                    ]),
+                Section::make()
+                    ->columnSpanFull()
+                    ->schema([
+                        RichEditor::make('description'),
+                    ])
             ]);
     }
 }

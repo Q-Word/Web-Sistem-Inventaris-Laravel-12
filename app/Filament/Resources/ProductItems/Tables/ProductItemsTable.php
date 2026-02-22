@@ -2,6 +2,8 @@
 
 namespace App\Filament\Resources\ProductItems\Tables;
 
+use App\Filament\Resources\ProductItems\Schemas\ProductItemInfolist;
+use App\Models\Cause;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
@@ -10,6 +12,19 @@ use Filament\Actions\RestoreBulkAction;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\TrashedFilter;
 use Filament\Tables\Table;
+use Filament\Actions\Action;
+use Filament\Support\Colors\Color;
+use Filament\Schemas\Components\Wizard\Step;
+use Filament\Infolists\Components\TextEntry;
+use Filament\Forms\Components\Select;
+use Filament\Forms\Components\DatePicker;
+use Filament\Forms\Components\Textarea;
+use Illuminate\Support\Facades\DB;
+use App\Models\Inventory;
+use App\Models\ProductOut;
+use Filament\Actions\ActionGroup;
+use Filament\Actions\ViewAction;
+use Filament\Schemas\Schema;
 
 class ProductItemsTable
 {
@@ -17,59 +32,162 @@ class ProductItemsTable
     {
         return $table
             ->columns([
-                TextColumn::make('inventory.name')
-                    ->searchable(),
+                // TextColumn::make('inventory_id')
+                //     ->numeric()
+                //     ->sortable(),
+                TextColumn::make('inventory.inventory_code')
+                    ->label('Kode Barang')
+                    ->description(
+                        fn(TextColumn $column, $record): string => $record->inventory->name
+                    )
+                    ->searchable()
+                    ->sortable(),
                 TextColumn::make('name')
+                    ->label('Nama')
+                    ->alignCenter()
                     ->searchable(),
                 TextColumn::make('registration_number')
-                    ->numeric()
+                    ->label('Nomor Registrasi')
+                    ->alignCenter()
+                    ->searchable()
+                    ->formatStateUsing(function ($state, $record) {
+                        return sprintf('%05d', $state);
+                    })
                     ->sortable(),
                 TextColumn::make('brand')
-                    ->searchable(),
-                TextColumn::make('type')
-                    ->searchable(),
+                    ->label('Merk - Tipe')
+                    ->alignCenter()
+                    ->searchable()
+                    ->formatStateUsing(function ($state, $record) {
+                        $brand = $record->brand ?? '-';
+                        $type = $record->type ?? '-';
+                        return $brand . ' - ' . $type;
+                    }),
                 TextColumn::make('size')
-                    ->searchable(),
+                    ->searchable()
+                    ->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('material')
-                    ->searchable(),
+                    ->alignCenter()
+                    ->searchable()
+                    ->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('production_date')
-                    ->date()
+                    ->label('Tanggal Pengadaan')
+                    ->alignCenter()
+                    ->date($format = 'd M Y')
                     ->sortable(),
-                TextColumn::make('nomor_pabrik')
-                    ->searchable(),
-                TextColumn::make('nomor_rangka')
-                    ->searchable(),
-                TextColumn::make('nomor_mesin')
-                    ->searchable(),
-                TextColumn::make('nomor_polisi')
-                    ->searchable(),
-                TextColumn::make('nomor_bpkb')
-                    ->searchable(),
                 TextColumn::make('source.name')
-                    ->searchable(),
-                TextColumn::make('price')
-                    ->money()
+                    ->label('Sumber Barang')
+                    ->alignCenter()
                     ->sortable(),
+                TextColumn::make('price')
+                    ->label('Nominal Harga')
+                    ->alignCenter()
+                    ->formatStateUsing(fn($state) => 'Rp ' . number_format($state, 2, ',', '.'))
+                    ->sortable(),
+                TextColumn::make('description')
+                    ->label('Deskripsi')
+                    ->html()
+                    ->searchable()
+                    ->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('status')
-                    ->badge(),
-                TextColumn::make('created_at')
-                    ->dateTime()
-                    ->sortable()
-                    ->toggleable(isToggledHiddenByDefault: true),
-                TextColumn::make('updated_at')
-                    ->dateTime()
-                    ->sortable()
-                    ->toggleable(isToggledHiddenByDefault: true),
-                TextColumn::make('deleted_at')
-                    ->dateTime()
-                    ->sortable()
-                    ->toggleable(isToggledHiddenByDefault: true),
+                    ->label('Status')
+                    ->alignCenter()
+                    ->badge()
+                    ->color(function ($record) {
+                        switch ($record->status) {
+                            case 'available':
+                                return Color::Green;
+                            case 'unavailable':
+                                return Color::Red;
+                            default:
+                                return Color::Gray;
+                        }
+                    })
+                    ->searchable(),
+                // TextColumn::make('created_at')
+                //     ->dateTime()
+                //     ->sortable()
+                //     ->toggleable(isToggledHiddenByDefault: true),
+                // TextColumn::make('updated_at')
+                //     ->dateTime()
+                //     ->sortable()
+                //     ->toggleable(isToggledHiddenByDefault: true),
+                // TextColumn::make('deleted_at')
+                // ->dateTime()
+                // ->sortable()
+                // ->toggleable(isToggledHiddenByDefault: true),
             ])
+            ->recordUrl(null)
+            ->recordAction(ViewAction::class)
             ->filters([
                 TrashedFilter::make(),
             ])
             ->recordActions([
-                EditAction::make(),
+                ActionGroup::make([
+                    ViewAction::make(),
+                    EditAction::make(),
+                    Action::make('keluarkan')
+                        ->label('Keluakan')
+                        ->modalDescription('Apakah Anda yakin ingin mengeluarkan barang ini?')
+                        ->icon('heroicon-s-arrow-up-tray')
+                        ->color(Color::Red)
+                        ->visible(fn($record) => $record->status == 'available')
+                        ->steps([
+                            Step::make("Detail")
+                                ->schema(ProductItemInfolist::configure(Schema::make())->getComponents()),
+                            Step::make('Data Pengeluaran')
+                                ->schema([
+                                    Select::make('cause_id')
+                                        ->native(false)
+                                        ->label('Alasan Keluar')
+                                        ->options(Cause::pluck('name', 'id'))
+                                        ->required(),
+
+                                    DatePicker::make('out_date')
+                                        ->label('Tanggal Keluar')
+                                        ->required(),
+
+                                    Textarea::make('deskripsi'),
+                                ]),
+                            Step::make('Konfirmasi')
+                                ->schema([
+                                    TextEntry::make('konfirmasi')
+                                        ->default('Apakah Anda yakin ingin mengeluarkan barang ini?')
+                                ]),
+                        ])
+                        ->action(function ($record, array $data) {
+
+                            DB::transaction(function () use ($record, $data) {
+
+                                $record->update([
+                                    'status' => 'unavailable',
+                                ]);
+                                // dd($data);
+                                ProductOut::create([
+                                    'user_id'         => auth()->id(),
+                                    'product_item_id' => $record->id,
+                                    'cause_id'        => $data['cause_id'],
+                                    'out_date'        => $data['out_date'],
+                                    'description'     => $data['deskripsi'],
+                                ]);
+
+                                // $record->delete();
+
+                                $inventory = Inventory::where('id', $record->inventory_id)
+                                    ->lockForUpdate()
+                                    ->first();
+
+                                if (! $inventory) {
+                                    throw new \Exception('Inventory not found');
+                                }
+
+                                $inventory->stock = $inventory->stock - 1;
+                                $inventory->save();
+                            });
+                        })
+                        ->requiresConfirmation()
+                        ->modalWidth('2xl'),
+                ])
             ])
             ->toolbarActions([
                 BulkActionGroup::make([
