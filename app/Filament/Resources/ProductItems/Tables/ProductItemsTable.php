@@ -25,6 +25,8 @@ use App\Models\ProductOut;
 use Filament\Actions\ActionGroup;
 use Filament\Actions\ViewAction;
 use Filament\Schemas\Schema;
+use Filament\Tables\Filters\TernaryFilter;
+use Illuminate\Database\Eloquent\Builder;
 
 class ProductItemsTable
 {
@@ -104,24 +106,36 @@ class ProductItemsTable
                         }
                     })
                     ->searchable(),
-                // TextColumn::make('created_at')
-                //     ->dateTime()
-                //     ->sortable()
-                //     ->toggleable(isToggledHiddenByDefault: true),
-                // TextColumn::make('updated_at')
-                //     ->dateTime()
-                //     ->sortable()
-                //     ->toggleable(isToggledHiddenByDefault: true),
-                // TextColumn::make('deleted_at')
-                // ->dateTime()
-                // ->sortable()
-                // ->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('created_at')
+                    ->dateTime()
+                    ->sortable()
+                    ->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('updated_at')
+                    ->dateTime()
+                    ->sortable()
+                    ->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('deleted_at')
+                ->dateTime()
+                ->sortable()
+                ->toggleable(isToggledHiddenByDefault: true),
             ])
             ->recordUrl(null)
             ->recordAction(ViewAction::class)
             ->filters([
                 TrashedFilter::make(),
+                TernaryFilter::make('status')
+                    ->placeholder('Semua')
+                    ->label('Status')
+                    ->trueLabel('Available')
+                    ->falseLabel('Unavailable')
+                    ->queries(
+                        true: fn (Builder $query) => $query->where('status', '=', 'available'),
+                        false: fn (Builder $query) => $query->where('status', '=', 'unavailable'),
+                        blank: fn (Builder $query) => $query,
+                    )->default('true')
             ])
+            ->persistFiltersInSession(false)
+            ->defaultSort('created_at', 'desc')
             ->recordActions([
                 ActionGroup::make([
                     ViewAction::make(),
