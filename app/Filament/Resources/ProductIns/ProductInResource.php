@@ -41,10 +41,10 @@ class ProductInResource extends Resource
         return ProductInsTable::configure($table);
     }
 
-    // public static function infolist(Schema $schema): Schema
-    // {
-    //     return ProductInInfolist::configure($schema);
-    // }
+    public static function infolist(Schema $schema): Schema
+    {
+        return ProductInInfolist::configure($schema);
+    }
 
     public static function getRelations(): array
     {

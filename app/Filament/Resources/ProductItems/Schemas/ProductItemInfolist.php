@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\ProductItems\Schemas;
 
+use Carbon\Carbon;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
@@ -12,7 +13,15 @@ class ProductItemInfolist
     {
         return $schema
             ->components([
-                Section::make('Detail Barang')
+                Section::make(function ($record) {
+                        $code = $record->inventory->inventory_code;
+                        $registrationNum = sprintf('%05d', $record->registration_number);
+                        // $year = $record->registration_number;
+                        $year = Carbon::parse($record->production_date)->year;
+                        $product = $code . '-' . $registrationNum . '-' . $year;
+
+                        return 'Detail Barang: '.$product;
+                    })
                     ->columnSpanFull()
                     ->columns([
                         'default' => 1,

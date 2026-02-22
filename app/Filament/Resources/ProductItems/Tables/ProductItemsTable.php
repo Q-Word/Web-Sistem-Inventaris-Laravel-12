@@ -27,6 +27,7 @@ use Filament\Actions\ViewAction;
 use Filament\Schemas\Schema;
 use Filament\Tables\Filters\TernaryFilter;
 use Illuminate\Database\Eloquent\Builder;
+use Carbon\Carbon;
 
 class ProductItemsTable
 {
@@ -39,23 +40,31 @@ class ProductItemsTable
                 //     ->sortable(),
                 TextColumn::make('inventory.inventory_code')
                     ->label('Kode Barang')
-                    ->description(
-                        fn(TextColumn $column, $record): string => $record->inventory->name
-                    )
+                    ->formatStateUsing(function ($record) {
+                        $code = $record->inventory->inventory_code;
+                        $registrationNum = sprintf('%05d', $record->registration_number);
+                        // $year = $record->registration_number;
+                        $year = Carbon::parse($record->production_date)->year;
+                        $product = $code . '-' . $registrationNum . '-' . $year;
+
+                        return $product;
+                    })
+                    ->alignCenter()
                     ->searchable()
+                    ->tooltip("Kode Barang - Nomor Registrasi - Tahun Pengadaan")
                     ->sortable(),
                 TextColumn::make('name')
                     ->label('Nama')
                     ->alignCenter()
                     ->searchable(),
-                TextColumn::make('registration_number')
-                    ->label('Nomor Registrasi')
-                    ->alignCenter()
-                    ->searchable()
-                    ->formatStateUsing(function ($state, $record) {
-                        return sprintf('%05d', $state);
-                    })
-                    ->sortable(),
+                // TextColumn::make('registration_number')
+                //     ->label('Nomor Registrasi')
+                //     ->alignCenter()
+                //     ->searchable()
+                //     ->formatStateUsing(function ($state, $record) {
+                //         return sprintf('%05d', $state);
+                //     })
+                //     ->sortable(),
                 TextColumn::make('brand')
                     ->label('Merk - Tipe')
                     ->alignCenter()
