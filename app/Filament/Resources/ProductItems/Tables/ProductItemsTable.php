@@ -28,6 +28,12 @@ use Filament\Schemas\Schema;
 use Filament\Tables\Filters\TernaryFilter;
 use Illuminate\Database\Eloquent\Builder;
 use Carbon\Carbon;
+use Filament\Schemas\Components\Grid;
+use Filament\Schemas\Components\Section;
+use Filament\Tables\Enums\FiltersLayout;
+use Filament\Tables\Filters\Filter;
+use Filament\Tables\Filters\QueryBuilder;
+use Filament\Tables\Filters\QueryBuilder\Constraints\TextConstraint;
 
 class ProductItemsTable
 {
@@ -130,8 +136,55 @@ class ProductItemsTable
             ])
             ->recordUrl(null)
             ->recordAction(ViewAction::class)
+            // ->deferFilters()
             ->filters([
-                TrashedFilter::make(),
+                Filter::make("Tanggal Pengadaan")
+                    ->schema([
+                         Grid::make()
+                            ->columnSpanFull()
+                            ->columns([
+                                'default' => 1,
+                                'sm' => 2,
+                                'lg' => 2
+                            ])
+                            ->schema([
+                                DatePicker::make('from')
+                                    ->label("Dari"),
+                                DatePicker::make('to')
+                                    ->label("Sampai"),
+                            ]),
+
+                    ])
+                    ->query(function (Builder $query, array $data) {
+                        return $query
+                            ->when(
+                                $data['from'] ?? null,
+                                fn (Builder $query, $date): Builder => $query->whereDate('production_date', '>=', $date)
+                            )
+                            ->when(
+                                $data['to'] ?? null,
+                                fn (Builder $query, $date): Builder => $query->whereDate('production_date', '<=', $date)
+                            );
+                    })
+                    ->indicateUsing(function (array $data): array {
+                        $indicators = [];
+                        if (! empty($data['from'])) {
+                            $indicators[] = 'Dari: '. Carbon::parse($data['from'])->toFormattedDateString();
+                        }
+                        if (! empty($data['to'])) {
+                            $indicators[] = 'Sampai: '. Carbon::parse($data['to'])->toFormattedDateString();
+                        }
+                        return $indicators;
+                    }),
+                QueryBuilder::make('query-builder')
+                    ->constraints([
+                        TextConstraint::make('inventory.inventory_code')
+                            ->label('Kode Barang'),
+                        TextConstraint::make('name')
+                            ->label('Nama'),
+                    ])
+                    ->constraintPickerColumns(2),
+                TrashedFilter::make('Deleted Records'),
                 TernaryFilter::make('status')
                     ->placeholder('Semua')
                     ->label('Status')
@@ -142,6 +195,27 @@ class ProductItemsTable
                         false: fn (Builder $query) => $query->where('status', '=', 'unavailable'),
                         blank: fn (Builder $query) => $query,
                     )->default('true')
+
+            ], layout: FiltersLayout::AboveContentCollapsible)
+            ->filtersFormSchema(fn (array $filters): array =>[
+                Section::make()
+                    ->columnSpanFull()
+                    ->schema([
+                        $filters['Tanggal Pengadaan'],
+                        $filters['query-builder'],
+                    ]),
+                Section::make()
+                    ->collapsed()
+                    ->columns([
+                        'default' => 1,
+                        'sm' => 2,
+                        'lg' => 2
+                    ])
+                    ->columnSpanFull()
+                    ->schema([
+                        $filters['Deleted Records'],
+                        $filters['status'],
+                    ])
             ])
             ->persistFiltersInSession(false)
             ->defaultSort('created_at', 'desc')
