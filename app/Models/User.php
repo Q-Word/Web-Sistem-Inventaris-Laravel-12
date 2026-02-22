@@ -45,4 +45,14 @@ class User extends Authenticatable
             'password' => 'hashed',
         ];
     }
+
+    // public function productIn()
+    // {
+    //     return $this->hasMany(ProductIn::class);
+    // }
+
+    // public function productOut()
+    // {
+    //     return $this->hasMany(productOut::class);
+    // }
 }
