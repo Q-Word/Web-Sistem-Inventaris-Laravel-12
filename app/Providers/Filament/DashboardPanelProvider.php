@@ -19,6 +19,8 @@ use Illuminate\Routing\Middleware\SubstituteBindings;
 use Illuminate\Session\Middleware\StartSession;
 use Illuminate\View\Middleware\ShareErrorsFromSession;
 use Jeffgreco13\FilamentBreezy\BreezyCore;
+use Filament\Navigation\NavigationGroup;
+use Filament\Support\Icons\Heroicon;
 
 class DashboardPanelProvider extends PanelProvider
 {
@@ -64,6 +66,19 @@ class DashboardPanelProvider extends PanelProvider
                         slug: 'my-profile' // Sets the slug for the profile page (default = 'my-profile')
                     )
             ])
+            ->navigationGroups([
+                'Management',
+                NavigationGroup::make()
+                    ->label('Resources')
+                    ->icon(Heroicon::OutlinedFolder)
+                    ->collapsed(),
+                NavigationGroup::make()
+                    ->label('Users')
+                    ->icon(Heroicon::OutlinedUserGroup)
+                    ->collapsed(),
+
+            ])
+            ->sidebarCollapsibleOnDesktop()
             ->spa();
     }
 }
