@@ -4,6 +4,7 @@ namespace App\Filament\Resources\Units\Schemas;
 
 use Filament\Forms\Components\TextInput;
 use Filament\Schemas\Schema;
+use Filament\Schemas\Components\Section;
 
 class UnitForm
 {
@@ -11,8 +12,14 @@ class UnitForm
     {
         return $schema
             ->components([
-                TextInput::make('name')
-                    ->required(),
+                Section::make()
+                    ->columnSpanFull()
+                    ->schema([
+                        TextInput::make('name')
+                            ->required()
+                            ->columnSpan('full'),
+                    ])
+
             ]);
     }
 }
