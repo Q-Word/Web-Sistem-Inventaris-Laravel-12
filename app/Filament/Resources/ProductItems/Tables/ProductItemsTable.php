@@ -185,17 +185,6 @@ class ProductItemsTable
                     ])
                     ->constraintPickerColumns(2),
                 TrashedFilter::make('Deleted Records'),
-                TernaryFilter::make('status')
-                    ->placeholder('Semua')
-                    ->label('Status')
-                    ->trueLabel('Available')
-                    ->falseLabel('Unavailable')
-                    ->queries(
-                        true: fn (Builder $query) => $query->where('status', '=', 'available'),
-                        false: fn (Builder $query) => $query->where('status', '=', 'unavailable'),
-                        blank: fn (Builder $query) => $query,
-                    )->default('true')
-
             ], layout: FiltersLayout::AboveContentCollapsible)
             ->filtersFormSchema(fn (array $filters): array =>[
                 Section::make()
@@ -214,7 +203,6 @@ class ProductItemsTable
                     ->columnSpanFull()
                     ->schema([
                         $filters['Deleted Records'],
-                        $filters['status'],
                     ])
             ])
             ->persistFiltersInSession(false)
