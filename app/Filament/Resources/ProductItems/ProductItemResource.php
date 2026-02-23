@@ -26,6 +26,16 @@ class ProductItemResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedServer;
 
+    public static function getNavigationBadge(): ?string
+    {
+        return "Available: " . static::getModel()::where('status', 'available')->count();
+    }
+
+    public static function getNavigationBadgeColor(): ?string
+    {
+        return 'success';
+    }
+
     public static function form(Schema $schema): Schema
     {
         return ProductItemForm::configure($schema);

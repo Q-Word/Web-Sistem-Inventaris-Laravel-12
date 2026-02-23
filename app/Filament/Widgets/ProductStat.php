@@ -10,6 +10,7 @@ use Filament\Widgets\Concerns\InteractsWithPageFilters;
 use Filament\Widgets\StatsOverviewWidget;
 use Filament\Widgets\StatsOverviewWidget\Stat;
 use Carbon\Carbon;
+use Filament\Support\Colors\Color;
 
 class ProductStat extends StatsOverviewWidget
 {
@@ -99,7 +100,7 @@ class ProductStat extends StatsOverviewWidget
                 ->description("Dari ". $allProductOut. " barang keluar")
                 ->chart($productOutChart),
             Stat::make('Barang Tersedia', $availableProduct)
-                ->color('success')
+                ->color(Color::Blue)
                 ->description("Dari ". $totalProduct. " barang")
         ];
     }
