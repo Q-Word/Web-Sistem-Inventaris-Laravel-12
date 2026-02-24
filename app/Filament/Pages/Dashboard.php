@@ -4,6 +4,8 @@ namespace App\Filament\Pages;
 
 // use App\Filament\Widgets\LogProductStat;
 
+use App\Filament\Widgets\ProductInChart;
+use App\Filament\Widgets\ProductOutChart;
 use App\Filament\Widgets\ProductStat;
 use App\Models\Category;
 use App\Models\Inventory;
@@ -56,8 +58,10 @@ class Dashboard extends BaseDashboard
     public function getWidgets(): array
     {
         return [
-            AccountWidget::make(),
+            // AccountWidget::make(),
             ProductStat::class,
+            ProductInChart::class,
+            ProductOutChart::class,
             // LogProductStat::class,
         ];
     }

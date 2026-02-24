@@ -2,6 +2,7 @@
 
 namespace App\Filament\Widgets;
 
+use App\Models\Category;
 use App\Models\Inventory;
 use App\Models\ProductIn;
 use App\Models\ProductItem;
@@ -18,6 +19,7 @@ class ProductStat extends StatsOverviewWidget
 
     protected function getStats(): array
     {
+        //FILTER VARIABLE
         $startDate = filled($this->pageFilters['startDate'] ?? null)
             ? Carbon::parse($this->pageFilters['startDate'])
             : null;
@@ -25,6 +27,8 @@ class ProductStat extends StatsOverviewWidget
             ? Carbon::parse($this->pageFilters['endDate'])
             : now();
         $productCategory = $this->pageFilters['productCategory'] ?? null;
+        //FILTER VARIABLE
+
 
         $productQuery = ProductItem::query()
             ->when($startDate, fn ($q) => $q->where('production_date', '>=', $startDate))
@@ -41,7 +45,15 @@ class ProductStat extends StatsOverviewWidget
             ->when($startDate, fn ($q) => $q->where('updated_at', '>=', $startDate))
             ->when($endDate, fn ($q) => $q->where('updated_at', '<=', $endDate))
         ;
+        $totalInventory = $inventoryQuery->count();
         $totalStock = $inventoryQuery->sum('stock');
+
+        $categoryQuery = Category::query()
+            ->when($startDate, fn ($q) => $q->where('created_at', '>=', $startDate))
+            ->when($endDate, fn ($q) => $q->where('created_at', '<=', $endDate))
+
+        ;
+        $totalCategory = $categoryQuery->count();
 
         $ProductInQuery = ProductIn::query()
             ->when($startDate, fn ($q) => $q->where('in_date', '>=', $startDate))
@@ -91,17 +103,20 @@ class ProductStat extends StatsOverviewWidget
 
 
         return [
-            Stat::make('Barang Masuk', $totalProductIn)
-                ->color('success')
-                ->description("Dari ". $allProductIn. " barang masuk")
-                ->chart($productInChart),
-            Stat::make('Barang Keluar', $totalProductOut)
-                ->color('danger')
-                ->description("Dari ". $allProductOut. " barang keluar")
-                ->chart($productOutChart),
+            // Stat::make('Barang Masuk', $totalProductIn)
+            //     ->color('success')
+            //     ->description("Dari ". $allProductIn. " barang masuk")
+            //     ->chart($productInChart),
+            // Stat::make('Barang Keluar', $totalProductOut)
+            //     ->color('danger')
+            //     ->description("Dari ". $allProductOut. " barang keluar")
+            //     ->chart($productOutChart),
             Stat::make('Barang Tersedia', $availableProduct)
                 ->color(Color::Blue)
-                ->description("Dari ". $totalProduct. " barang")
+                ->description("Dari ". $totalProduct. " barang"),
+            Stat::make('Jumlah Inventory', $totalInventory),
+            Stat::make("Jumlah Categoty", $totalCategory)
+
         ];
     }
 }
