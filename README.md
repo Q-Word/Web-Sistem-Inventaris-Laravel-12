@@ -57,3 +57,36 @@ If you discover a security vulnerability within Laravel, please send an e-mail t
 ## License
 
 The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+
+# SETUP
+## Common
+### 1. Clone Repo
+```bash
+git clone https://github.com/Q-Word/Web-Sistem-Inventaris-Laravel-12.git
+cd <repo-name>
+```
+### 2. Install Dependency
+```bash
+composer install
+```
+### 3. Env Configuration
+```bash
+cp .env.example .env
+```
+setup the database
+### 4. Generate App Key
+```bash
+php artisan key:generate
+```
+### 5. Migrate Database
+```bash
+php artisan migrate
+```
+## Setup Filament User and role
+```bash
+php artisan make:filament-user
+```
+```bash
+php artisan shield:super-admin --user=1 --panel=dashboard
+```
+
