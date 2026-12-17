@@ -33,8 +33,8 @@ class ProductStat extends StatsOverviewWidget
         $productQuery = ProductItem::query()
             ->when($startDate, fn ($q) => $q->where('production_date', '>=', $startDate))
             ->when($endDate, fn ($q) => $q->where('production_date', '<=', $endDate))
-            ->when(filled($productCategory), fn ($q) => $q->where('inventory.category.name', $productCategory));
-
+            ->when(filled($productCategory), fn ($q) => $q->whereRelation('inventory', 'category_id', $productCategory));
+        // dd($productQuery->get());
         $totalProduct = $productQuery->count();
         $availableProduct = (clone $productQuery)->where('status', 'available')->count();
         $unavailableProduct = (clone $productQuery)->where('status', 'unavailable')->count();
@@ -44,6 +44,7 @@ class ProductStat extends StatsOverviewWidget
         $inventoryQuery = Inventory::query()
             ->when($startDate, fn ($q) => $q->where('updated_at', '>=', $startDate))
             ->when($endDate, fn ($q) => $q->where('updated_at', '<=', $endDate))
+            ->when(filled($productCategory), fn($q) => $q->where('category_id', $productCategory))
         ;
         $totalInventory = $inventoryQuery->count();
         $totalStock = $inventoryQuery->sum('stock');
@@ -71,7 +72,7 @@ class ProductStat extends StatsOverviewWidget
         $months = collect(range(6, 0))->map(fn (int $ago) => Carbon::now()->subMonths($ago)->startOfMonth());
         $monthlyProduct = ProductItem::query()
             ->where('created_at', '>=', $months->first())
-            ->when(filled($productCategory), fn ($q) => $q->whereIn('inventory.category.name', $productCategory))
+            // ->when(filled($productCategory), fn ($q) => $q->whereIn('inventory.category.name', $productCategory))
             ->get();
         $monthlyProductIn = ProductIn::query()
             ->where('created_at', '>=', $months->first())

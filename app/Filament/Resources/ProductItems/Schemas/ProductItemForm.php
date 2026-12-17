@@ -10,6 +10,7 @@ use Filament\Schemas\Components\Grid;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 use App\Models\Inventory;
+use Filament\Support\RawJs;
 
 class ProductItemForm
 {
@@ -110,8 +111,12 @@ class ProductItemForm
                                     ->required()
                                     ->prefix('Rp ')
                                     ->placeholder('x.xxx.xxx')
-                                    ->formatStateUsing(fn($state) => $state ? number_format($state, 0, ',', '.') : '')
-                                    ->dehydrateStateUsing(fn($state) => $state ? str_replace(['.', ','], ['', '.'], $state) : null),
+                                    ->mask(RawJs::make('$money($input, \',\', \'.\', 0)'))
+                                    ->stripCharacters(".")
+                                    ->numeric()
+                                    ->minValue(1000)
+                                    // ->dehydrateStateUsing(fn($state) => $state ? str_replace(['.', ','], ['', '.'], $state) : null)
+                                    ->formatStateUsing(fn($state) => $state ? number_format($state, 0, ',', '.') : ''),
                                 Select::make('status')
                                     ->native(false)
                                     ->options([
