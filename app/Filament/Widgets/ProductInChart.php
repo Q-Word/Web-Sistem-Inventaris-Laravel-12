@@ -27,6 +27,7 @@ class ProductInChart extends ChartWidget
         $endDate = filled($this->pageFilters['endDate'] ?? null)
             ? Carbon::parse($this->pageFilters['endDate'])->endOfMonth()
             : now();
+        $category = $this->pageFilters['productCategory'] ?? null;
 
         $months = collect();
         $cursor = $startDate->copy();
@@ -39,6 +40,7 @@ class ProductInChart extends ChartWidget
         $productIns = ProductIn::query()
             ->where('created_at', '>=', $startDate)
             ->where('created_at', '<=', $endDate)
+            ->when(filled($category), fn ($q) => $q->whereRelation('productItem.inventory', 'category_id', $category))
             ->get()
             ->groupBy(fn (ProductIn $productIn): string => $productIn->created_at?->format('Y-m') ?? '' )
             ->map(fn ($group) => $group->count())
