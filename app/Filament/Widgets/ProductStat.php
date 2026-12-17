@@ -116,7 +116,7 @@ class ProductStat extends StatsOverviewWidget
                 ->color(Color::Blue)
                 ->description("Dari ". $totalProduct. " barang"),
             Stat::make('Jumlah Inventory', $totalInventory),
-            Stat::make("Jumlah Categoty", $totalCategory)
+            Stat::make("Jumlah Category", $totalCategory)
 
         ];
     }

@@ -212,7 +212,7 @@ class ProductItemsTable
                     ViewAction::make(),
                     EditAction::make(),
                     Action::make('keluarkan')
-                        ->label('Keluakan')
+                        ->label('Keluarkan')
                         ->modalDescription('Apakah Anda yakin ingin mengeluarkan barang ini?')
                         ->icon('heroicon-s-arrow-up-tray')
                         ->color(Color::Red)

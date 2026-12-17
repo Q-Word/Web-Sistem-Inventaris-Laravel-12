@@ -64,7 +64,7 @@ class ProductInInfolist
                                 ]),
                             Section::make(function ($record) {
                                 $code = $record->productItem->inventory->inventory_code;
-                                $registrationNum = sprintf('%05d', $record->productItem->registation_number);
+                                $registrationNum = sprintf('%05d', $record->productItem->registration_number);
                                 // $year = $record->productItem->registation_number;
                                 $year = Carbon::parse($record->productItem->production_date)->year;
                                 $product = $code . '-' . $registrationNum . '-' . $year;
