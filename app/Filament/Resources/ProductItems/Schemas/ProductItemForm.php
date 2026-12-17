@@ -44,7 +44,9 @@ class ProductItemForm
                                     ->required(),
                                 TextInput::make('registration_number')
                                     ->required()
-                                    ->numeric(),
+                                    ->numeric()
+                                    ->minValue(1)
+                                    ->gt(0),
                             ]),
                     ]),
                 Section::make()
@@ -111,12 +113,17 @@ class ProductItemForm
                                     ->required()
                                     ->prefix('Rp ')
                                     ->placeholder('x.xxx.xxx')
-                                    ->mask(RawJs::make('$money($input, \',\', \'.\', 0)'))
-                                    ->stripCharacters(".")
+                                    // ->mask(RawJs::make('$money($input, \',\', \'.\', 0)'))
+                                    // ->stripCharacters(".")
                                     ->numeric()
                                     ->minValue(1000)
+                                    ->gt(0)
+                                    ->validationMessages([
+                                        'gt' => 'Nilai :attribute harus lebih dari 0',
+                                    ])
                                     // ->dehydrateStateUsing(fn($state) => $state ? str_replace(['.', ','], ['', '.'], $state) : null)
-                                    ->formatStateUsing(fn($state) => $state ? number_format($state, 0, ',', '.') : ''),
+                                    // ->formatStateUsing(fn($state) => $state ? number_format($state, 0, ',', '.') : '')
+                                    ,
                                 Select::make('status')
                                     ->native(false)
                                     ->options([
