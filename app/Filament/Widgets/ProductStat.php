@@ -42,8 +42,6 @@ class ProductStat extends StatsOverviewWidget
         $productIds = (clone $productQuery)->pluck('id');
 
         $inventoryQuery = Inventory::query()
-            ->when($startDate, fn ($q) => $q->where('updated_at', '>=', $startDate))
-            ->when($endDate, fn ($q) => $q->where('updated_at', '<=', $endDate))
             ->when(filled($productCategory), fn($q) => $q->where('category_id', $productCategory))
         ;
         $totalInventory = $inventoryQuery->count();
