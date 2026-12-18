@@ -37,7 +37,7 @@ Aplikasi web **Sistem Manajemen Inventaris Barang & Aset** berbasis **Laravel 12
 
 ## Tech Stack
 
-- **Bahasa & Framework**: PHP `^8.2`, Laravel `^12.0`
+- **Bahasa & Framework**: PHP `^8.4`, Laravel `^12.0`
 - **Admin Panel**: Filament `~5.0`
 - **Otorisasi & Profil**:
   - `bezhansalleh/filament-shield` (`spatie/laravel-permission`)

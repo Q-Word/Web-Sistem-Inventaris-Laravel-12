@@ -48,8 +48,6 @@ class ProductStat extends StatsOverviewWidget
         $totalStock = $inventoryQuery->sum('stock');
 
         $categoryQuery = Category::query()
-            ->when($startDate, fn ($q) => $q->where('created_at', '>=', $startDate))
-            ->when($endDate, fn ($q) => $q->where('created_at', '<=', $endDate))
 
         ;
         $totalCategory = $categoryQuery->count();

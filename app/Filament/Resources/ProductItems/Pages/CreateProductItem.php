@@ -33,7 +33,7 @@ class CreateProductItem extends CreateRecord
                 'source_id' => $data['source_id'],
                 'price' => $data['price'],
                 'description' => $data['description'] ?? null,
-                'status' => $data['status'],
+                'status' => 'available',
             ]);
 
             ProductIn::create([

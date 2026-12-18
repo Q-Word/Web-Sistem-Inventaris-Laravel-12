@@ -26,7 +26,8 @@ class InventoryForm
                             ])
                             ->schema([
                                 TextInput::make('inventory_code')
-                                    ->required(),
+                                    ->required()
+                                    ->unique(ignoreRecord: true),
                                 TextInput::make('name')
                                     ->required(),
                             ]),

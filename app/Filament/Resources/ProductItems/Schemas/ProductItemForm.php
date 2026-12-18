@@ -11,6 +11,8 @@ use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 use App\Models\Inventory;
 use Filament\Support\RawJs;
+use Illuminate\Validation\Rules\Unique;
+use Filament\Schemas\Components\Utilities\Get;
 
 class ProductItemForm
 {
@@ -46,7 +48,10 @@ class ProductItemForm
                                     ->required()
                                     ->numeric()
                                     ->minValue(1)
-                                    ->gt(0),
+                                    ->gt(0)
+                                    ->unique(ignoreRecord:true, modifyRuleUsing: fn (Unique $rule, Get $get) =>
+                                        $rule->where('inventory_id', $get('inventory_id'))
+                                    ),
                             ]),
                     ]),
                 Section::make()
@@ -130,8 +135,9 @@ class ProductItemForm
                                         'available' => 'Available',
                                         'unavailable' => 'Unavailable',
                                     ])
-                                    ->required()
-                                    ->default('available'),
+                                    ->default('available')
+                                    ->disabled()
+                                    ->saved(false),
                             ]),
                     ]),
                 Section::make()
