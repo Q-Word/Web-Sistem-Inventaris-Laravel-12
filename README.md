@@ -82,6 +82,16 @@ php artisan key:generate
 ```bash
 php artisan migrate
 ```
+
+### 6. Seeding Database (Optional)
+Seeding User, Role, RBAC
+```bash
+php artisan db:seed --class=ShieldSeeder
+```
+Seeding Product Item, Product Ins/Outs
+```bash
+php artisan db:seed --class=ProductItemSeeder
+```
 ## Setup Filament User and role
 ```bash
 php artisan make:filament-user
